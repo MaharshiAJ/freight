@@ -56,19 +56,6 @@ mylib = { path = "../mylib" }
 catch2 = "3"
 ```
 
-## Roadmap
-
-- [ ] Manifest parsing and validation
-- [ ] Project scaffolding (`new`, `init`)
-- [ ] Toolchain detection (Clang first, then GCC and MSVC)
-- [ ] Build graph and incremental compilation
-- [ ] Dependency resolution and lockfile
-- [ ] Git and path dependencies
-- [ ] Registry support
-- [ ] Tests, benchmarks, and examples as targets
-- [ ] `compile_commands.json` generation
-- [ ] CMake / pkg-config interop
-
 ## Building from source
 
 Requires Rust 1.98 or newer (see `rust-version` in `Cargo.toml`).
