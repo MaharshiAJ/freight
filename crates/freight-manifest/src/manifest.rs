@@ -2,7 +2,7 @@ use std::{collections::BTreeMap, fs, path::Path, str::FromStr};
 
 use serde::{Deserialize, Serialize};
 
-use crate::error::FreightManifestError;
+use crate::{Dependency, FreightManifestError};
 
 /// The `Freight.toml` manifest file
 #[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -79,33 +79,38 @@ pub enum CppStd {
     Cpp23,
 }
 
-/// For now
-pub type Dependency = String;
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::DetailedDependency;
 
     const MANIFEST: &str = r#"
-    [package]
-    name = "hello"
-    version = "0.1.0"
-    standard = "c++20"
+        [package]
+        name = "hello"
+        version = "0.1.0"
+        standard = "c++20"
+    "#;
 
-    [dependencies]
-    fmt = "11"
+    const MANIFEST_W_DEPS: &str = r#"
+        [package]
+        name = "hello"
+        version = "0.1.0"
+        standard = "c++20"
 
-    [dev-dependencies]
-    catch2 = "3"
+        [dependencies]
+        fmt = "11"
+        spdlog = { git = "https://github.com/gabime/spdlog", tag = "v1.14.1" }
+        mylib = { path = "../mylib" }
+
+        [dev-dependencies]
+        catch2 = "3"
     "#;
 
     #[test]
     fn test_parsing_manifest_from_str() {
         let manifest: Manifest = MANIFEST.parse().unwrap();
 
-        let mut expected = Manifest::new("hello".to_owned(), CppStd::Cpp20, "0.1.0".to_owned());
-        expected.dependencies.insert("fmt".to_owned(), "11".to_owned());
-        expected.dev_dependencies.insert("catch2".to_owned(), "3".to_owned());
+        let expected = Manifest::new("hello".to_owned(), CppStd::Cpp20, "0.1.0".to_owned());
 
         assert_eq!(manifest, expected);
     }
@@ -137,5 +142,27 @@ mod tests {
         let err = Manifest::from_path("does/not/exist/Freight.toml").unwrap_err();
 
         assert!(matches!(err, FreightManifestError::Read { .. }));
+    }
+
+    #[test]
+    fn test_parsing_deps() {
+        let manifest: Manifest = MANIFEST_W_DEPS.parse().unwrap();
+
+        assert_eq!(
+            manifest.dependencies["spdlog"],
+            Dependency::Detailed(DetailedDependency {
+                git: Some("https://github.com/gabime/spdlog".to_owned()),
+                tag: Some("v1.14.1".to_owned()),
+                ..Default::default()
+            })
+        );
+        assert_eq!(manifest.dependencies["fmt"], Dependency::Simple("11".to_owned()));
+        assert_eq!(
+            manifest.dependencies["mylib"],
+            Dependency::Detailed(DetailedDependency {
+                path: Some("../mylib".into()),
+                ..Default::default()
+            })
+        );
     }
 }
