@@ -11,6 +11,7 @@ license = "MIT or Apache-2.0"
 
 [workspace.dependencies]
 # Internal
+freight-manifest = { path = "crates/freight-manifest" }
 
 # External
 anyhow = "1.0.105"
